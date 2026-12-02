@@ -1,10 +1,8 @@
 package Biblioteca;
 
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Random;
-
+import java.util.*;
+import java.util.Collections;
 public class Main {
     static LocalDate oggi = LocalDate.now();
     void main() {
@@ -119,11 +117,15 @@ public class Main {
                     case 2:
                         IO.println(biblioteca.toString());
                         break;
+
                     case 3:
                         if (log.toString().isBlank()) {
                             IO.println("Nessun log registrato!\n");
                         }
                         else IO.println(log.toString());
+                        break;
+                    case 4:
+                        Statistiche(biblioteca,listaLettori,log);
                         break;
                     default:
                         IO.println("Qualcosa è andato storto!\n");
@@ -137,6 +139,7 @@ public class Main {
         IO.println("1 - Passa al giorno successivo");
         IO.println("2 - Visualizza libri");
         IO.println("3 - Visualizza i log");
+        IO.println("4 - Visualizza Statistiche");
         IO.println("0 - Esci");
         while (true) {
             int scelta = -1;
@@ -148,8 +151,142 @@ public class Main {
             }catch (NumberFormatException IAE) {
                     IO.println(IAE.getMessage());}
             }
-            if (scelta<0 || scelta>3) IO.print("Scelta non valida! ");
+            if (scelta<0 || scelta>4) IO.print("Scelta non valida! ");
             else return scelta;
         }
+    }
+    void Statistiche(Biblioteca biblioteca, ArrayList<Lettore> listalettori, Log log){
+
+        Map<String, Boolean> statolibri = biblioteca.getLibriprestati();
+        ArrayList<Libro> libri = biblioteca.getListaLibri();
+        int prestati=0;
+        int disponibili=0;
+
+        for (String stato: statolibri.keySet()){
+                if(statolibri.get(stato)){
+                    prestati+=1;
+
+                }else{
+                    disponibili+=1;
+                }
+        }
+
+        Map<String, Integer> dizionarioGenere = Map.of(
+                "thriller",0,
+                "giallo",0,
+                "horror",0,
+                "fantasy",0,
+                "scifi",0,
+                "romanzo",0,
+                "commedia",0,
+                "storico",0,
+                "romance",0
+        );
+        String max="";
+        int i=0;
+        int NumeroPagineTotali=0;
+        ArrayList<Integer> AnniDiPublicazione = new ArrayList<>();
+        for (Libro libro: libri){
+            GenereLibro genere = libro.getGenere();
+            int copie = dizionarioGenere.get(genere.name());
+            copie+=1;
+            dizionarioGenere.put(genere.name(), copie);
+
+            if(i==0 || dizionarioGenere.get(genere.name())>dizionarioGenere.get(max)){
+                max=genere.name();
+            }
+
+            AnniDiPublicazione.add(libro.getAnno());
+            NumeroPagineTotali+=libro.getnPagine();
+
+        
+
+
+
+            i+=1;
+        }
+        float NumeroPagineMedio=  NumeroPagineTotali/(prestati+disponibili);
+        int recente= Collections.min(AnniDiPublicazione);
+        int antico=Collections.max(AnniDiPublicazione);
+        int PercentualePrestati= Math.round(prestati/(prestati+disponibili)*100);
+
+
+
+        int NumeroLettori = listalettori.size();
+
+        String LettoreConPiùLibriInPrestito="";
+        int NumeroLettoreConPiùLibriInPrestito=0;
+
+        int EtaLettorePiùAnziano=0;
+        int EtaLettorePiùGiovane=1000;
+
+        String LettorePiùAnziano="";
+        String LettorePiùGiovane="";
+
+        int SommaEta=0;
+        for(Lettore l: listalettori ){
+            Map<Libro,Integer> libriInPrestito= l.getLibri();
+
+
+            if (libriInPrestito.size()>NumeroLettoreConPiùLibriInPrestito){
+                NumeroLettoreConPiùLibriInPrestito=libriInPrestito.size();
+                LettoreConPiùLibriInPrestito=l.getNome();
+            }
+
+            if (l.getEta()>EtaLettorePiùAnziano){
+                EtaLettorePiùAnziano=l.getEta();
+                LettorePiùAnziano=l.getNome();
+            }
+
+            if(l.getEta()<EtaLettorePiùGiovane){
+                EtaLettorePiùGiovane=l.getEta();
+                LettorePiùGiovane=l.getNome();
+            }
+            SommaEta+=l.getEta();
+        }
+
+        float EtaMedia=SommaEta/NumeroLettori;
+        float RapportoLettoriLibriMedio= prestati+disponibili/(NumeroLettori);
+
+        int NumeroLogTotali=log.getLog().size();
+        int NumeroLogAggiunti =0;
+        int NumeroLogPresiInPrestito=0;
+        int NumeroLogRestituiti=0;
+
+
+
+        for (String IndiceLog:log.getLog()){
+            if (IndiceLog.contains("aggiunto")){
+                NumeroLogAggiunti +=1;
+            } else if (IndiceLog.contains("prestito")) {
+                NumeroLogPresiInPrestito+=1;
+
+            }else{
+                NumeroLogRestituiti+=1;
+            }
+        }
+
+
+
+        IO.println("libri totali: " + (prestati+disponibili));
+        IO.println("libri in prestito: "+prestati);
+        IO.println("libri disponibili :" + disponibili);
+        IO.println("percentuale libri in prestito: "+PercentualePrestati);
+        IO.println("genere più presente: " + max + "("+dizionarioGenere.get(max)+")");
+        IO.println("publicazione più vecchia: "+antico);
+        IO.println("publicazione più recente: "+recente);
+        IO.println("numero di pagine medio: "+NumeroPagineMedio);
+
+        IO.println("numero lettori presenti: "+NumeroLettori);
+        IO.println("il lettore con più libri in prestito è: "+LettoreConPiùLibriInPrestito+" ("+NumeroLettoreConPiùLibriInPrestito+")");
+        IO.println("lettore più anziano: "+ LettorePiùAnziano +" ("+EtaLettorePiùAnziano+" anni)");
+        IO.println("lettore più giovane: "+ LettorePiùGiovane +" ("+EtaLettorePiùGiovane+" anni)");
+        IO.println("Età media dei lettori: "+EtaMedia);
+        IO.println("numero medio di libri in prestito per lettore: "+RapportoLettoriLibriMedio);
+
+        IO.println("numero log totali: "+NumeroLogTotali);
+        IO.println("numero log di aggiunta: "+ NumeroLogAggiunti);
+        IO.println("numero log di prestito: "+NumeroLogPresiInPrestito);
+        IO.println("numero log di restituzione"+NumeroLogRestituiti);
     }
 }

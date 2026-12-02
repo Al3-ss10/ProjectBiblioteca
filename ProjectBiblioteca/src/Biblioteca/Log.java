@@ -9,7 +9,7 @@ public class Log {
 
         logs= new ArrayList<>();
     }
-    ArrayList<String> getLog(){
+    public ArrayList<String> getLog(){
 
         return logs;
     }

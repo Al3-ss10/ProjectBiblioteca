@@ -1,5 +1,5 @@
 package Biblioteca;
-import java.time.LocalDate;
+
 import java.util.ArrayList;
 import java.util.Map;
 import java.util.HashMap;
@@ -47,7 +47,7 @@ public class Biblioteca {
     public Map<String, Boolean> getLibriprestati() {return libriprestati;}
 
     public void setLibriprestato(Libro libro, boolean valore) {
-        if (checkLibroPresente(libro)) {
+        if (checkLibroPresente(libro.getId())) {
             if (checkPrestato(libro) == valore) {
                 throw new IllegalArgumentException("ERRORE: libro già in prestito o libro già disponibile");
             } else {
@@ -63,9 +63,9 @@ public class Biblioteca {
         log.AggiungiLog(Main.oggi+": aggiunto il libro "+ libro.getTitolo()+" alla biblioteca");
 
     }
-    public boolean checkLibroPresente(Libro libro){
-        if (libriprestati.containsKey(libro)){
-            return listaLibri.contains(libro);
+    public boolean checkLibroPresente(String codice){
+        if (libriprestati.containsKey(codice)){
+            return listaLibri.contains(codice);
         }else{
             throw new IllegalArgumentException("libro non presente in biblioteca");
         }
@@ -73,7 +73,7 @@ public class Biblioteca {
     }
 
     public boolean checkPrestato(Libro libro){
-        if (checkLibroPresente(libro)){
+        if (checkLibroPresente(libro.getId())){
             return libriprestati.get(libro.getId());
         }else {
             throw new IllegalArgumentException("libro non presente");

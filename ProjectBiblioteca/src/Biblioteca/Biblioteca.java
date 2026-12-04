@@ -21,9 +21,6 @@ public class Biblioteca {
 
     }
 
-
-
-
     private String checkNome(String nome){
         if (nome.isEmpty()){throw new IllegalArgumentException("nome inesistente");}
         else{return nome;}
@@ -58,18 +55,21 @@ public class Biblioteca {
         }
     }
     public void addLibro(Libro libro,Log log) {
+        if (checkLibroPresente(libro.getId())) {
+            throw new IllegalArgumentException("il libro è già presente nella lista");
+        }
         listaLibri.add(libro);
         libriprestati.put(libro.getId(),false);
         log.AggiungiLog(Main.oggi+": aggiunto il libro "+ libro.getTitolo()+" alla biblioteca");
 
     }
     public boolean checkLibroPresente(String codice){
-        if (libriprestati.containsKey(codice)){
-            return listaLibri.contains(codice);
-        }else{
-            throw new IllegalArgumentException("libro non presente in biblioteca");
+        for (Libro libro:listaLibri) {
+            if (libro.getId().equals(codice)) {
+                return true;
+            }
         }
-
+        return false;
     }
 
     public boolean checkPrestato(Libro libro){
@@ -87,6 +87,6 @@ public class Biblioteca {
             boolean prestato=libriprestati.get(cod);
             testo+=cod+": "+((prestato)?"non disponibile":"disponibile")+"\n";
         }
-        return "nome: "+nome+"\n"+ "paese: "+paese+"\n"+testo;
+        return "\u001B[32mNome: "+nome+"\n"+ "Paese: "+paese+"\n"+testo+"\u001B[0m";
     }
 }

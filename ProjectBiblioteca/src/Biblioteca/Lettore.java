@@ -81,8 +81,6 @@ public class Lettore {
         }else{
             throw new IllegalArgumentException("non puoi restituire un libro che non hai in prestito");
         }
-
-
     }
 
     @Override

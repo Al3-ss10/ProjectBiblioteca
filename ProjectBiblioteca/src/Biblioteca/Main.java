@@ -1,6 +1,7 @@
 package Biblioteca;
 
 import java.time.LocalDate;
+import java.time.Year;
 import java.util.*;
 import java.util.Collections;
 public class Main {
@@ -84,6 +85,9 @@ public class Main {
                     while (!continua) {
                         try {
                             anno=Integer.parseInt(IO.readln("Inserisci l'anno di uscita: "));
+                            if(anno<1400 || anno> Year.now().getValue()) {
+                                throw new IllegalArgumentException("anno non valido");
+                            }
                             continua=true;
                         } catch (IllegalArgumentException IAE) {IO.println(IAE.getMessage());}
                     }
@@ -92,6 +96,11 @@ public class Main {
                     while (!continua) {
                         try {
                             pagine=Integer.parseInt(IO.readln("Inserisci il numero di pagine: "));
+
+
+                            if (pagine<=0){
+                                throw new IllegalArgumentException("numero pagine negativo");
+                            };
                             continua=true;
                         } catch (IllegalArgumentException IAE) {IO.println(IAE.getMessage());}
                     }

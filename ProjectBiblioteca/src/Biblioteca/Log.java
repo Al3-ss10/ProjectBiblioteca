@@ -3,6 +3,7 @@ import java.util.ArrayList;
 
 
 public class Log {
+
     private ArrayList<String> logs;
 
     public Log(){

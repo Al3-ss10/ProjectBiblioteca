@@ -18,7 +18,7 @@ public class Lettore {
 
     }
 
-    // -- Checkers -- \\
+    //* -- Checkers -- *\\
     private String checkNome(String nome){
         if(nome.isEmpty()){
             throw new IllegalArgumentException("nome inesistente");
@@ -36,7 +36,7 @@ public class Lettore {
     }
 
 
-    // -- Setters -- \\
+    //* -- Setters -- *\\
 
     public void setEta(int eta) {
         this.eta = checkEta(eta);
@@ -44,7 +44,7 @@ public class Lettore {
     public void setNome(String nome) {
         this.nome = checkNome(nome.strip().toLowerCase());
     }
-    // -- Getters -- \\
+    //* -- Getters -- *\\
 
     public int getEta() {
         return eta;

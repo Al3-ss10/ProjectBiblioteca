@@ -43,6 +43,7 @@ public class Biblioteca {
     public ArrayList<Libro> getListaLibri() {return listaLibri;}
     public Map<String, Boolean> getLibriprestati() {return libriprestati;}
 
+    //! -- MALIGHETTI -- !\\
     public void setLibriprestato(Libro libro, boolean valore) {
         if (checkLibroPresente(libro.getId())) {
             if (checkPrestato(libro) == valore) {
@@ -54,15 +55,7 @@ public class Biblioteca {
             throw new IllegalArgumentException("libro non presente in biblioteca");
         }
     }
-    public void addLibro(Libro libro,Log log) {
-        if (checkLibroPresente(libro.getId())) {
-            throw new IllegalArgumentException("il libro è già presente nella lista");
-        }
-        listaLibri.add(libro);
-        libriprestati.put(libro.getId(),false);
-        log.AggiungiLog(Main.oggi+": aggiunto il libro "+ libro.getTitolo()+" alla biblioteca");
 
-    }
     public boolean checkLibroPresente(String codice){
         for (Libro libro:listaLibri) {
             if (libro.getId().equals(codice)) {
@@ -79,6 +72,17 @@ public class Biblioteca {
             throw new IllegalArgumentException("libro non presente");
         }
     }
+    //# -- COLOMBELLI -- #\\
+    public void addLibro(Libro libro,Log log) {
+        if (checkLibroPresente(libro.getId())) {
+            throw new IllegalArgumentException("il libro è già presente nella lista");
+        }
+        listaLibri.add(libro);
+        libriprestati.put(libro.getId(),false);
+        log.AggiungiLog(Main.oggi+": aggiunto il libro "+ libro.getTitolo()+" alla biblioteca");
+
+    }
+
 
     @Override
     public String toString() {

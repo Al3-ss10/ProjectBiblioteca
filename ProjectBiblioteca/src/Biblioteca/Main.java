@@ -1,7 +1,6 @@
 package Biblioteca;
 
 import java.time.LocalDate;
-import java.time.Year;
 import java.util.*;
 import java.util.Collections;
 public class Main {
@@ -17,7 +16,7 @@ public class Main {
         Lettore lettore2=new Lettore("Luca",40);
         ArrayList<Lettore> listaLettori=new ArrayList<>(List.of(lettore1, lettore2));
         ArrayList<String> eventiRandom=new ArrayList<>(List.of(
-                "Presta libro", "Restituisci libro", "Nuovo libro"
+                "Presta libro", "Restituisci libro", "Nuovo libro", "Nuovo lettore"
         ));
 
         Libro libro1=new Libro("It","Stephen King", GenereLibro.horror, 1998, 350);
@@ -42,9 +41,11 @@ public class Main {
                                 ));
                         IO.println(lettore.getNome()+" prende in prestito "+libroP.getTitolo()+"\n");
                         if (biblioteca.getListaLibri().contains(libroP)) {
-                            lettore.PrendiLibro(libroP,biblioteca,log);
-                            //biblioteca.getListaLibri().remove(libroP);
-                        } else IO.println(libroP.getTitolo()+" non è presente!");
+                            try {lettore.PrendiLibro(libroP,biblioteca,log);}
+                            catch (IllegalArgumentException IAE) {IO.println(IAE.getMessage());}
+                            //il try-catch evita di far prendere un libro già prestato
+                        }
+                        else IO.println(libroP.getTitolo()+" non è presente!");
                     }
                     break;
 
@@ -68,15 +69,15 @@ public class Main {
 
                 case "Nuovo libro":
                     IO.println("Evento - Viene aggiunto un nuovo libro!");
-                    String titolo=IO.readln("Inserisci il titolo: ");
-                    String autore=IO.readln("Inserisci l'autore: ");
+                    String titolo=IO.readln("Inserisci il titolo: ").strip();
+                    String autore=IO.readln("Inserisci l'autore: ").strip();
                     IO.println("\nThriller, Giallo, Horror,\nFantasy, Scifi, Romanzo,\nCommedia, Storico, Romance");
 
                     boolean continua=false;
                     GenereLibro genere=null;
                     while (!continua){
                         try {
-                            genere=GenereLibro.valueOf(IO.readln("Inserisci il genere: ").toLowerCase());
+                            genere=GenereLibro.valueOf(IO.readln("Inserisci il genere: ").strip().toLowerCase());
                             continua=true;
                         } catch (IllegalArgumentException IAE) {IO.println("Non esiste questo genere!");}
                     }
@@ -84,10 +85,7 @@ public class Main {
                     continua=false;
                     while (!continua) {
                         try {
-                            anno=Integer.parseInt(IO.readln("Inserisci l'anno di uscita: "));
-                            if(anno<1400 || anno> Year.now().getValue()) {
-                                throw new IllegalArgumentException("anno non valido");
-                            }
+                            anno=Integer.parseInt(IO.readln("Inserisci l'anno di uscita: ").strip());
                             continua=true;
                         } catch (IllegalArgumentException IAE) {IO.println(IAE.getMessage());}
                     }
@@ -95,12 +93,7 @@ public class Main {
                     continua=false;
                     while (!continua) {
                         try {
-                            pagine=Integer.parseInt(IO.readln("Inserisci il numero di pagine: "));
-
-
-                            if (pagine<=0){
-                                throw new IllegalArgumentException("numero pagine negativo");
-                            };
+                            pagine=Integer.parseInt(IO.readln("Inserisci il numero di pagine: ").strip());
                             continua=true;
                         } catch (IllegalArgumentException IAE) {IO.println(IAE.getMessage());}
                     }
@@ -108,6 +101,21 @@ public class Main {
                     Libro newLibro=new Libro(titolo, autore, genere, anno, pagine);
                     biblioteca.addLibro(newLibro,log);
                     IO.println("Libro aggiunto!\n");
+                    break;
+
+                case "Nuovo lettore":
+                    IO.println("Evento - Arriva un nuovo lettore!");
+                    String[] nomi={
+                            "Francesco", "Francesca", "Leonardo", "Marco",
+                            "Mario", "Maria", "Alessio", "Alessia", "Alessandro",
+                            "Alessandra", "Matteo", "Pietro", "Paolo", "Paola"
+                    };
+                    String nome=nomi[random.nextInt(0, nomi.length)];
+                    int eta=random.nextInt(4,100);
+
+                    Lettore newLettore=new Lettore(nome, eta);
+                    listaLettori.add(newLettore);
+                    log.AggiungiLog(oggi+": "+nome+" ora fa parte della biblioteca");
                     break;
             }
 
@@ -125,7 +133,6 @@ public class Main {
                     case 2:
                         IO.println(biblioteca.toString());
                         break;
-
                     case 3:
                         if (log.toString().isBlank()) {
                             IO.println("Nessun log registrato!\n");
@@ -144,11 +151,11 @@ public class Main {
     }
 
     int menu() {
-        IO.println("1 - Passa al giorno successivo");
-        IO.println("2 - Visualizza libri");
-        IO.println("3 - Visualizza i log");
-        IO.println("4 - Visualizza Statistiche");
-        IO.println("0 - Esci");
+        IO.println("\u001B[35m1 - Passa al giorno successivo\u001B[0m");
+        IO.println("\u001B[35m2 - Visualizza libri\u001B[0m");
+        IO.println("\u001B[35m3 - Visualizza i log\u001B[0m");
+        IO.println("\u001B[35m4 - Visualizza Statistiche\u001B[0m");
+        IO.println("\u001B[35m0 - Esci\u001B[0m");
         while (true) {
             int scelta = -1;
             boolean continua=false;
@@ -168,13 +175,17 @@ public class Main {
 
         Map<String, Boolean> statolibri = biblioteca.getLibriprestati();
         ArrayList<Libro> libri = biblioteca.getListaLibri();
+        if (libri.isEmpty()) {
+            IO.println("Non ci sono ancora libri!");
+            return;
+        }
+
         int prestati=0;
         int disponibili=0;
 
         for (String stato: statolibri.keySet()){
                 if(statolibri.get(stato)){
                     prestati+=1;
-
                 }else{
                     disponibili+=1;
                 }
@@ -253,13 +264,15 @@ public class Main {
         int NumeroLogAggiunti=0;
         int NumeroLogPresiInPrestito=0;
         int NumeroLogRestituiti=0;
-
+        int NumeroLogNuovoLettore=0;
         for (String IndiceLog:log.getLog()){
             if (IndiceLog.contains("aggiunto")){
                 NumeroLogAggiunti +=1;
             } else if (IndiceLog.contains("prestito")) {
                 NumeroLogPresiInPrestito+=1;
 
+            }else if(IndiceLog.contains("arrivato")){
+                NumeroLogNuovoLettore+=1;
             }else{
                 NumeroLogRestituiti+=1;
             }
@@ -282,7 +295,8 @@ public class Main {
 
         IO.println("\u001B[35mNumero log totali: "+NumeroLogTotali+"\u001B[0m");
         IO.println("\u001B[35mNumero log di aggiunta: "+NumeroLogAggiunti+"\u001B[0m");
-        IO.println("\u001B[35mNumero log di prestito: : "+NumeroLogPresiInPrestito+"\u001B[0m");
+        IO.println("\u001B[35mNumero log di prestito: "+NumeroLogPresiInPrestito+"\u001B[0m");
         IO.println("\u001B[35mNumero log di restituzione: "+NumeroLogRestituiti+"\u001B[0m");
+        IO.println("\u001B[35mNumero log di nuovi lettori: "+NumeroLogNuovoLettore+"\u001B[0m");
     }
 }

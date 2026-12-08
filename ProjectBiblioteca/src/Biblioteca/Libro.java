@@ -23,7 +23,7 @@ public class Libro {
     public Libro(String titolo, String autore, GenereLibro genere, int anno, int nPagine){
         this.titolo = checkTitolo(titolo);
         this.autore = checkAutore(autore);
-        this.genere = genere;
+        this.genere = checkGenere(genere);
         this.anno = checkAnno(anno);
         this.nPagine = checknPagine(nPagine);
         randomID();
@@ -57,6 +57,13 @@ public class Libro {
             throw new IllegalArgumentException("ERRORE: numero pagine non valido!");
         } else {
             return nPagine;
+        }
+    }
+    private GenereLibro checkGenere(GenereLibro genere) {
+        if (genere==null) {
+            throw new IllegalArgumentException("ERRORE: genere non valido!");
+        } else {
+            return genere;
         }
     }
 

@@ -1,6 +1,7 @@
 package Biblioteca;
 
-import java.time.LocalDate;
+
+import java.util.Collections;
 import java.util.Map;
 import java.util.HashMap;
 
@@ -18,7 +19,7 @@ public class Lettore {
 
     }
 
-    //* -- Checkers -- *\\
+    // -- Checkers -- \\
     private String checkNome(String nome){
         if(nome.isEmpty()){
             throw new IllegalArgumentException("nome inesistente");
@@ -36,7 +37,7 @@ public class Lettore {
     }
 
 
-    //* -- Setters -- *\\
+    // -- Setters -- \\
 
     public void setEta(int eta) {
         this.eta = checkEta(eta);
@@ -44,7 +45,7 @@ public class Lettore {
     public void setNome(String nome) {
         this.nome = checkNome(nome.strip().toLowerCase());
     }
-    //* -- Getters -- *\\
+    // -- Getters -- \\
 
     public int getEta() {
         return eta;
@@ -52,11 +53,11 @@ public class Lettore {
     public String getNome() {
         return nome;
     }
-    public Map<Libro, Integer> getLibri() {return libri;}
+    public Map<Libro, Integer> getLibri() {return Collections.unmodifiableMap(libri);}
 
     public void PrendiLibro(Libro libro, Biblioteca biblioteca,Log log) {
 
-        String CodiceCorrente = libro.getId();
+
         if (biblioteca.checkPrestato(libro)) {
             throw new IllegalArgumentException("libro già in prestito");
         } else {

@@ -1,8 +1,6 @@
 package Biblioteca;
 
-import java.util.ArrayList;
-import java.util.Map;
-import java.util.HashMap;
+import java.util.*;
 
 public class Biblioteca {
     private String nome;
@@ -22,11 +20,11 @@ public class Biblioteca {
     }
 
     private String checkNome(String nome){
-        if (nome.isEmpty()){throw new IllegalArgumentException("nome inesistente");}
+        if (nome==null || nome.isEmpty()){throw new IllegalArgumentException("nome inesistente");}
         else{return nome;}
     }
     private String checkpaese(String paese){
-        if (paese.isEmpty()){throw new IllegalArgumentException("paese inesistente");}
+        if (paese==null || paese.isEmpty()){throw new IllegalArgumentException("paese inesistente");}
         else{return paese;}
     }
 
@@ -40,10 +38,14 @@ public class Biblioteca {
 
     public String getNome() {return nome;}
     public String getPaese() {return paese;}
-    public ArrayList<Libro> getListaLibri() {return listaLibri;}
-    public Map<String, Boolean> getLibriprestati() {return libriprestati;}
+    public ArrayList<Libro> getListaLibri() {
+        //restituisce una copia della funzione per l'incapsulamento
+        return new ArrayList<>(listaLibri);
+    }
+    public Map<String, Boolean> getLibriprestati() {
+        return Collections.unmodifiableMap(libriprestati);
+    }
 
-    //! -- MALIGHETTI -- !\\
     public void setLibriprestato(Libro libro, boolean valore) {
         if (checkLibroPresente(libro.getId())) {
             if (checkPrestato(libro) == valore) {
@@ -55,7 +57,15 @@ public class Biblioteca {
             throw new IllegalArgumentException("libro non presente in biblioteca");
         }
     }
+    public void addLibro(Libro libro,Log log) {
+        if (checkLibroPresente(libro.getId())) {
+            throw new IllegalArgumentException("il libro è già presente nella lista");
+        }
+        listaLibri.add(libro);
+        libriprestati.put(libro.getId(),false);
+        log.AggiungiLog(Main.oggi+": aggiunto il libro "+ libro.getTitolo()+" alla biblioteca");
 
+    }
     public boolean checkLibroPresente(String codice){
         for (Libro libro:listaLibri) {
             if (libro.getId().equals(codice)) {
@@ -72,17 +82,6 @@ public class Biblioteca {
             throw new IllegalArgumentException("libro non presente");
         }
     }
-    //# -- COLOMBELLI -- #\\
-    public void addLibro(Libro libro,Log log) {
-        if (checkLibroPresente(libro.getId())) {
-            throw new IllegalArgumentException("il libro è già presente nella lista");
-        }
-        listaLibri.add(libro);
-        libriprestati.put(libro.getId(),false);
-        log.AggiungiLog(Main.oggi+": aggiunto il libro "+ libro.getTitolo()+" alla biblioteca");
-
-    }
-
 
     @Override
     public String toString() {

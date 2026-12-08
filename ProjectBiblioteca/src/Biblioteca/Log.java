@@ -3,14 +3,13 @@ import java.util.ArrayList;
 
 
 public class Log {
-
     private ArrayList<String> logs;
 
     public Log(){
-        logs= new ArrayList<>();
+        logs=new ArrayList<>();
     }
     public ArrayList<String> getLog(){
-        return logs;
+        return new ArrayList<>(logs);
     }
     public void AggiungiLog(String testo){
         logs.add(testo);

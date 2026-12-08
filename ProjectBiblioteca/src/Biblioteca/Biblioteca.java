@@ -46,6 +46,21 @@ public class Biblioteca {
         return Collections.unmodifiableMap(libriprestati);
     }
 
+    public boolean checkLibroPresente(String codice){
+        for (Libro libro:listaLibri) {
+            if (libro.getId().equals(codice)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    public boolean checkPrestato(Libro libro){
+        if (checkLibroPresente(libro.getId())){
+            return libriprestati.get(libro.getId());
+        }else {
+            throw new IllegalArgumentException("libro non presente");
+        }
+    }
     public void setLibriprestato(Libro libro, boolean valore) {
         if (checkLibroPresente(libro.getId())) {
             if (checkPrestato(libro) == valore) {
@@ -57,6 +72,7 @@ public class Biblioteca {
             throw new IllegalArgumentException("libro non presente in biblioteca");
         }
     }
+
     public void addLibro(Libro libro,Log log) {
         if (checkLibroPresente(libro.getId())) {
             throw new IllegalArgumentException("il libro è già presente nella lista");
@@ -65,22 +81,6 @@ public class Biblioteca {
         libriprestati.put(libro.getId(),false);
         log.AggiungiLog(Main.oggi+": aggiunto il libro "+ libro.getTitolo()+" alla biblioteca");
 
-    }
-    public boolean checkLibroPresente(String codice){
-        for (Libro libro:listaLibri) {
-            if (libro.getId().equals(codice)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    public boolean checkPrestato(Libro libro){
-        if (checkLibroPresente(libro.getId())){
-            return libriprestati.get(libro.getId());
-        }else {
-            throw new IllegalArgumentException("libro non presente");
-        }
     }
 
     @Override

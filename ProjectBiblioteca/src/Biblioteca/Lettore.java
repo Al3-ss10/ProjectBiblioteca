@@ -73,9 +73,7 @@ public class Lettore {
             throw new IllegalArgumentException("non puoi restituire un libro che non hai");
         }
 
-        int data;
-        if (biblioteca.checkPrestato(libro) && libri.containsKey(libro) ) {
-            data = libri.get(libro);
+        if (biblioteca.checkPrestato(libro)) {
             log.AggiungiLog(Main.oggi + ": restituito il libro: "+libro.getTitolo());
             libri.remove(libro);
             biblioteca.setLibriprestato(libro,false);

@@ -97,7 +97,7 @@ public class Libro {
         this.autore = checkAutore(autore);
     }
     public void setGenere(GenereLibro genere){
-        this.genere = genere;
+        this.genere = checkGenere(genere);
     }
     public void setAnno(int anno){
         this.anno = checkAnno(anno);
